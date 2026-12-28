@@ -776,3 +776,6 @@ function desenharDividendosTela() {
       <td class="num">${dinheiro(l.valor_brl)}${l.moeda === "USD" ? `<br><span class="meta">US$ ${oculto ? "•••" : dec(l.valor_origem, 2)}</span>` : ""}</td></tr>`).join("")}
   </table>` : '<p class="vazio">Nenhum lançamento com esses filtros.</p>';
 }
+
+// Permite instalar como app no celular (ver sw.js; não usa cache)
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
