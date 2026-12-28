@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f1117">
+  <title>Monitor de Investimentos</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topo">
+    <h1>📈 Monitor</h1>
+    <nav class="abas" id="abas" hidden aria-label="Telas">
+      <a href="#dashboard" data-tela="dashboard">Dashboard</a>
+      <a href="#acoes" data-tela="acoes">Ações</a>
+      <a href="#fundos" data-tela="fundos">Fundos</a>
+      <a href="#patrimonio" data-tela="patrimonio">Patrimônio</a>
+      <a href="#dividendos" data-tela="dividendos">Dividendos</a>
+    </nav>
+    <div class="topo-acoes" id="topo-acoes" hidden>
+      <button id="btn-olho" class="botao-icone" title="Ocultar valores" aria-label="Ocultar valores">👁</button>
+      <button id="btn-sair" class="botao-texto">Sair</button>
+    </div>
+  </header>
+
+  <main id="conteudo">
+    <section id="tela-login" class="centro" hidden>
+      <p class="sub">Entre com a sua conta Google para ver a carteira.</p>
+      <button id="btn-entrar" class="botao-principal">Entrar com Google</button>
+      <p id="erro-login" class="erro" hidden></p>
+    </section>
+
+    <section id="tela-carregando" class="centro"><p class="sub">Carregando…</p></section>
+
+    <section id="tela-sem-permissao" class="centro" hidden>
+      <h2>Login feito, mas a leitura está bloqueada</h2>
+      <p class="sub">As regras do Firestore só liberam a conta do dono. Identificador desta conta:</p>
+      <code id="uid" class="uid"></code>
+      <button id="btn-copiar-uid" class="botao-texto">Copiar UID</button>
+      <p class="sub" id="email-logado"></p>
+    </section>
+
+    <!-- Dashboard -->
+    <section id="tela-dashboard" hidden>
+      <div class="linha-info">
+        <span class="atualizado" id="atualizado-dashboard"></span>
+        <div class="alternar" id="modo-dashboard" role="tablist" aria-label="Modo">
+          <button class="ativo" data-modo="atual" role="tab" aria-selected="true">Carteira atual</button>
+          <button data-modo="historico" role="tab" aria-selected="false">Ganho histórico</button>
+        </div>
+      </div>
+      <div class="cartoes" id="cartoes"></div>
+      <div class="grade">
+        <article class="painel">
+          <h3>Evolução do patrimônio</h3>
+          <div id="grafico-evolucao" class="grafico"></div>
+          <details><summary>Ver tabela</summary><div id="tabela-evolucao"></div></details>
+        </article>
+        <article class="painel">
+          <h3>Dividendos nos últimos 12 meses</h3>
+          <div id="grafico-dividendos" class="grafico"></div>
+          <details><summary>Ver tabela</summary><div id="tabela-dividendos"></div></details>
+        </article>
+        <article class="painel"><h3>Alocação</h3><div id="alocacao"></div></article>
+        <article class="painel"><h3>Alertas</h3><div id="alertas"></div></article>
+        <article class="painel"><h3>Ações BOM</h3><div id="top-acoes"></div></article>
+        <article class="painel"><h3>Próximos eventos</h3><div id="eventos"></div></article>
+      </div>
+    </section>
+
+    <!-- Ações -->
+    <section id="tela-acoes" hidden>
+      <div class="linha-info"><span class="atualizado" id="atualizado-acoes"></span></div>
+      <div class="filtros">
+        <input id="busca-acoes" type="search" placeholder="Buscar ticker ou setor" aria-label="Buscar ação">
+        <div class="alternar" id="status-acoes" aria-label="Status">
+          <button class="ativo" data-v="">Todas</button><button data-v="BOM">BOM</button>
+          <button data-v="MÉDIO">MÉDIO</button><button data-v="RUIM">RUIM</button>
+        </div>
+        <select id="carteira-acoes" aria-label="Carteira">
+          <option value="">Carteira: todas</option><option value="Sim">Na carteira</option>
+          <option value="Possível">Possível</option><option value="Não">Fora da carteira</option>
+        </select>
+        <select id="ordem-acoes" aria-label="Ordenar">
+          <option value="score">Ordenar: score</option><option value="tend">Tend. 7d</option>
+          <option value="var_1a">1 ano</option><option value="var_6m">6 meses</option>
+          <option value="var_dia">Dia</option><option value="nome">Ticker</option>
+        </select>
+      </div>
+      <p class="contagem" id="contagem-acoes"></p>
+      <div class="lista-ativos" id="lista-acoes"></div>
+      <p class="legenda">⬆️⬇️ mudança de faixa recente · 📉📈 movimento atípico · 💧 BDR pouco negociada na B3</p>
+    </section>
+
+    <!-- Fundos -->
+    <section id="tela-fundos" hidden>
+      <div class="linha-info"><span class="atualizado" id="atualizado-fundos"></span></div>
+      <div class="filtros">
+        <input id="busca-fundos" type="search" placeholder="Buscar fundo" aria-label="Buscar fundo">
+        <div class="alternar" id="status-fundos" aria-label="Status">
+          <button class="ativo" data-v="">Todos</button><button data-v="BOM">BOM</button>
+          <button data-v="MÉDIO">MÉDIO</button><button data-v="RUIM">RUIM</button>
+        </div>
+        <select id="categoria-fundos" aria-label="Categoria"><option value="">Categoria: todas</option></select>
+        <select id="carteira-fundos" aria-label="Carteira">
+          <option value="">Carteira: todos</option><option value="Possuído">Na carteira</option>
+        </select>
+        <select id="ordem-fundos" aria-label="Ordenar">
+          <option value="score">Ordenar: score</option><option value="rent_12m">12 meses</option>
+          <option value="rent_36m">36 meses</option><option value="rent_ano">No ano</option>
+          <option value="nome">Nome</option>
+        </select>
+      </div>
+      <p class="contagem" id="contagem-fundos"></p>
+      <div class="lista-ativos" id="lista-fundos"></div>
+    </section>
+
+    <!-- Patrimônio -->
+    <section id="tela-patrimonio" hidden>
+      <div class="linha-info">
+        <span class="atualizado" id="atualizado-patrimonio"></span>
+        <div class="alternar" id="modo-patrimonio" role="tablist" aria-label="Modo">
+          <button class="ativo" data-modo="atual" role="tab" aria-selected="true">Carteira atual</button>
+          <button data-modo="historico" role="tab" aria-selected="false">Ganho histórico</button>
+        </div>
+      </div>
+      <div class="cartoes" id="cartoes-patrimonio"></div>
+      <article class="painel bloco">
+        <h3>Por categoria</h3>
+        <div id="categorias-patrimonio" class="rolar"></div>
+        <p class="legenda" id="nota-patrimonio"></p>
+      </article>
+      <h3 class="titulo-secao">Posições</h3>
+      <div class="filtros">
+        <input id="busca-patrimonio" type="search" placeholder="Buscar posição" aria-label="Buscar posição">
+        <div class="alternar" id="situacao-patrimonio" aria-label="Situação">
+          <button class="ativo" data-v="Ativa">Ativas</button><button data-v="Finalizada">Finalizadas</button>
+          <button data-v="">Todas</button>
+        </div>
+        <select id="tipo-patrimonio" aria-label="Tipo"><option value="">Tipo: todos</option></select>
+        <select id="ordem-patrimonio" aria-label="Ordenar">
+          <option value="valor">Ordenar: valor atual</option><option value="pct">Rendimento %</option>
+          <option value="rend">Rendimento R$</option><option value="data">Mais recentes</option>
+          <option value="nome">Nome</option>
+        </select>
+      </div>
+      <p class="contagem" id="contagem-patrimonio"></p>
+      <div class="lista-ativos" id="lista-patrimonio"></div>
+    </section>
+
+    <!-- Dividendos -->
+    <section id="tela-dividendos" hidden>
+      <div class="linha-info"><span class="atualizado" id="atualizado-dividendos"></span></div>
+      <div class="filtros">
+        <input id="busca-dividendos" type="search" placeholder="Buscar ativo" aria-label="Buscar ativo">
+        <select id="ano-dividendos" aria-label="Ano"><option value="">Ano: todos</option></select>
+        <select id="tipo-dividendos" aria-label="Tipo"><option value="">Tipo: todos</option></select>
+      </div>
+      <div class="cartoes" id="cartoes-dividendos"></div>
+      <div class="grade">
+        <article class="painel">
+          <h3 id="titulo-periodo-dividendos">Por ano</h3>
+          <div id="grafico-periodo-dividendos" class="grafico"></div>
+          <details><summary>Ver tabela</summary><div id="tabela-periodo-dividendos"></div></details>
+        </article>
+        <article class="painel"><h3>Por tipo</h3><div id="tipos-dividendos"></div></article>
+        <article class="painel">
+          <h3>Por ativo</h3><div id="ativos-dividendos"></div>
+        </article>
+      </div>
+      <h3 class="titulo-secao">Lançamentos</h3>
+      <p class="contagem" id="contagem-dividendos"></p>
+      <div id="lista-dividendos" class="painel"></div>
+    </section>
+  </main>
+
+  <div id="dica" class="dica" hidden></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
